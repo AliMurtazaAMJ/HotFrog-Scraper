@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotFrog Scraper</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 32px; margin-bottom: 10px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .stat-card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .stat-card .number { font-size: 32px; font-weight: bold; color: #667eea; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { background: white; border: none; padding: 15px 30px; border-radius: 8px; cursor: pointer; font-size: 16px; transition: all 0.3s; }
+        .tab.active { background: #667eea; color: white; }
+        .tab:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .content { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .section { display: none; }
+        .section.active { display: block; }
+        textarea { width: 100%; min-height: 150px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-family: monospace; font-size: 14px; resize: vertical; }
+        .btn { background: #667eea; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-size: 16px; transition: all 0.3s; margin-right: 10px; }
+        .btn:hover { background: #5568d3; transform: translateY(-2px); }
+        .btn-danger { background: #e74c3c; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: #27ae60; }
+        .btn-success:hover { background: #229954; }
+        .log-box { background: #1e1e1e; color: #00ff00; padding: 15px; border-radius: 8px; height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 13px; margin-top: 20px; }
+        .log-box::-webkit-scrollbar { width: 8px; }
+        .log-box::-webkit-scrollbar-track { background: #2d2d2d; }
+        .log-box::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #f8f9fa; font-weight: 600; color: #333; }
+        tr:hover { background: #f8f9fa; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input[type="text"] { flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; }
+        .empty-state svg { width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 HotFrog Scraper</h1>
+            <p>Extract business data and emails efficiently</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>COMPANIES</h3>
+                <div class="number" id="stat-companies">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>EMAILS</h3>
+                <div class="number" id="stat-emails">0</div>
+            </div>
+            <div class="stat-card">
+                <h3>KEYWORDS</h3>
+                <div class="number" id="stat-keywords">0</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('scraper')">Scraper</button>
+            <button class="tab" onclick="showTab('emails')">Email Scraper</button>
+            <button class="tab" onclick="showTab('data')">View Data</button>
+            <button class="tab" onclick="showTab('settings')">Settings</button>
+        </div>
+
+        <div class="content">
+            <div id="scraper" class="section active">
+                <h2>Company Scraper</h2>
+                <div class="form-group">
+                    <label>Keywords (one per line):</label>
+                    <textarea id="keywords" placeholder="Enter keywords to search...&#10;Example:&#10;plumbers&#10;electricians&#10;restaurants"></textarea>
+                </div>
+                <button class="btn" onclick="startScraping()">Start Scraping</button>
+                <button class="btn btn-danger" onclick="stopScraping()">Stop</button>
+                <div class="log-box" id="log"></div>
+            </div>
+
+            <div id="emails" class="section">
+                <h2>Email Scraper</h2>
+                <div class="form-group">
+                    <label>Domains (one per line):</label>
+                    <textarea id="domains" placeholder="Enter domains to scrape emails...&#10;Example:&#10;example.com&#10;company.com"></textarea>
+                </div>
+                <button class="btn" onclick="startEmailScraping()">Start Email Scraping</button>
+                <button class="btn btn-danger" onclick="stopScraping()">Stop</button>
+                <div class="log-box" id="email-log"></div>
+            </div>
+
+            <div id="data" class="section">
+                <h2>Scraped Data</h2>
+                <div class="tabs" style="margin-bottom: 15px;">
+                    <button class="tab active" onclick="showDataTab('companies')">Companies</button>
+                    <button class="tab" onclick="showDataTab('emails-data')">Emails</button>
+                </div>
+                
+                <div id="companies-data" class="data-section">
+                    <button class="btn btn-success" onclick="exportData('companies')">Export CSV</button>
+                    <div id="companies-table"></div>
+                </div>
+                
+                <div id="emails-data-section" class="data-section" style="display:none;">
+                    <button class="btn btn-success" onclick="exportData('emails')">Export CSV</button>
+                    <div id="emails-table"></div>
+                </div>
+            </div>
+
+            <div id="settings" class="section">
+                <h2>Settings</h2>
+                <div class="form-group">
+                    <label>Max Workers (Keywords):</label>
+                    <input type="text" id="max-workers-keywords" value="10">
+                </div>
+                <div class="form-group">
+                    <label>Max Workers (Data):</label>
+                    <input type="text" id="max-workers-data" value="50">
+                </div>
+                <div class="form-group">
+                    <label>Request Timeout (seconds):</label>
+                    <input type="text" id="request-timeout" value="30">
+                </div>
+                <button class="btn" onclick="saveSettings()">Save Settings</button>
+                <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+            if (tab === 'data') loadData();
+        }
+
+        function showDataTab(tab) {
+            document.querySelectorAll('.data-section').forEach(s => s.style.display = 'none');
+            if (tab === 'companies') {
+                document.getElementById('companies-data').style.display = 'block';
+            } else {
+                document.getElementById('emails-data-section').style.display = 'block';
+            }
+            event.target.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function addLog(message, logId = 'log') {
+            const log = document.getElementById(logId);
+            log.innerHTML += message + '<br>';
+            log.scrollTop = log.scrollHeight;
+        }
+
+        async function startScraping() {
+            const keywords = document.getElementById('keywords').value.split('\n').filter(k => k.trim());
+            if (keywords.length === 0) {
+                alert('Please enter at least one keyword');
+                return;
+            }
+            document.getElementById('log').innerHTML = '';
+            const result = await pywebview.api.start_scraping(keywords);
+            addLog(result);
+        }
+
+        async function startEmailScraping() {
+            const domains = document.getElementById('domains').value.split('\n').filter(d => d.trim());
+            if (domains.length === 0) {
+                alert('Please enter at least one domain');
+                return;
+            }
+            document.getElementById('email-log').innerHTML = '';
+            const result = await pywebview.api.start_email_scraping(domains);
+            addLog(result, 'email-log');
+        }
+
+        async function stopScraping() {
+            await pywebview.api.stop_scraping();
+        }
+
+        async function loadData() {
+            const companies = await pywebview.api.get_companies();
+            const emails = await pywebview.api.get_emails();
+            
+            let companiesHtml = '<table><tr><th>Title</th><th>Category</th><th>Phone</th><th>Website</th><th>Keyword</th></tr>';
+            companies.forEach(c => {
+                companiesHtml += `<tr><td>${c.title}</td><td>${c.category}</td><td>${c.phone}</td><td>${c.website}</td><td>${c.keyword}</td></tr>`;
+            });
+            companiesHtml += '</table>';
+            document.getElementById('companies-table').innerHTML = companies.length ? companiesHtml : '<div class="empty-state">No companies data yet</div>';
+            
+            let emailsHtml = '<table><tr><th>Domain</th><th>Email</th></tr>';
+            emails.forEach(e => {
+                emailsHtml += `<tr><td>${e.domain}</td><td>${e.email}</td></tr>`;
+            });
+            emailsHtml += '</table>';
+            document.getElementById('emails-table').innerHTML = emails.length ? emailsHtml : '<div class="empty-state">No emails data yet</div>';
+        }
+
+        async function exportData(type) {
+            const result = await pywebview.api.export_data(type);
+            alert(result);
+        }
+
+        async function saveSettings() {
+            const settings = {
+                max_workers_keywords: parseInt(document.getElementById('max-workers-keywords').value),
+                max_workers_data: parseInt(document.getElementById('max-workers-data').value),
+                request_timeout: parseInt(document.getElementById('request-timeout').value)
+            };
+            const result = await pywebview.api.save_settings(settings);
+            alert(result);
+        }
+
+        async function clearAllData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                const result = await pywebview.api.clear_all_data();
+                alert(result);
+                updateStats();
+                loadData();
+            }
+        }
+
+        async function updateStats() {
+            const stats = await pywebview.api.get_stats();
+            document.getElementById('stat-companies').textContent = stats.companies;
+            document.getElementById('stat-emails').textContent = stats.emails;
+            document.getElementById('stat-keywords').textContent = stats.keywords;
+        }
+
+        window.addEventListener('pywebviewready', function() {
+            updateStats();
+            setInterval(updateStats, 5000);
+        });
+
+        window.logMessage = function(msg, logId = 'log') {
+            addLog(msg, logId);
+        };
+    </script>
+</body>
+</html>

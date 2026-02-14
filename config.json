@@ -1,0 +1,24 @@
+{
+  "max_workers_keywords": 10,
+  "max_workers_data": 50,
+  "request_timeout": 30,
+  "proxy": {
+    "enabled": false,
+    "http": "gnnukctr-US-rotate:o6srmptndjr1@p.webshare.io:80",
+    "https": "gnnukctr-US-rotate:o6srmptndjr1@p.webshare.io:80"
+  },
+  "email_pages": [
+    "/write-for-us/",
+    "/contact/",
+    "/contribute/",
+    "/contact-us/",
+    "/blog/write-for-us/",
+    "/blog/contact/",
+    "/page/write-for-us/",
+    "/page/contact-us/",
+    "/category/write-for-us/",
+    "/category/contact-us/",
+    "/about/write-for-us/",
+    "/about/contact-us/"
+  ]
+}
